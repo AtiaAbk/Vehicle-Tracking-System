@@ -279,7 +279,7 @@ Feel free to use, modify, and distribute it in accordance with the license.
 
 <div align="center">
 
-### 🚀 Building Smarter Roads with Artificial Intelligence
+### 🚀 Building Smarter Roads with Artificial Intelligence of advanced detection
 
 **Detect • Track • Count • Analyze**
 
