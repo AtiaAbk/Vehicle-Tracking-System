@@ -43,6 +43,20 @@ It detects and tracks multiple vehicle classes (`car`, `bus`, `truck`, `motorcyc
 
 ---
 
+## 🎥 Demo Video
+
+<div align="center">
+
+[![Watch Vehicle Tracking & Overspeed Detection Demo](screenshots/03_overspeed_alert.jpg)](https://github.com/AtiaAbk/atiaoishi/blob/main/public/projects/vehicle-tracking-system/demo.mp4)
+
+**[▶ Watch Full Demo Video (MP4 — 960×540, H.264)](https://raw.githubusercontent.com/AtiaAbk/atiaoishi/main/public/projects/vehicle-tracking-system/demo.mp4)** · **[View on GitHub](https://github.com/AtiaAbk/atiaoishi/blob/main/public/projects/vehicle-tracking-system/demo.mp4)**
+
+</div>
+
+> *The compressed demo video is hosted in the [Portfolio repository (`AtiaAbk/atiaoishi`)](https://github.com/AtiaAbk/atiaoishi/blob/main/public/projects/vehicle-tracking-system/demo.mp4) to keep this repository lightweight.*
+
+---
+
 ## 📸 Output Screenshots & Step-by-Step Evaluation
 
 ### 1. Initial Detection & Line Setup
