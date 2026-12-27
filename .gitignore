@@ -3,4 +3,3 @@ serviceAccountKey.json
 __pycache__/
 *.pyc
 .DS_Store
-tf.mp4
