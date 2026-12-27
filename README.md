@@ -43,35 +43,21 @@ It detects and tracks multiple vehicle classes (`car`, `bus`, `truck`, `motorcyc
 
 ---
 
-## 🎥 Demo Video
+## 📸 Output Screenshots & Evaluation
 
-<div align="center">
+### 1. Multi-Class Detection (Cars & Semi-Truck)
+*Cyan-blue border-only box for cars, purple for trucks — clean, unfilled rectangles with class-matched HUD counts.*
 
-[![Vehicle Tracking & Overspeed Detection Demo](demo.gif)](https://raw.githubusercontent.com/AtiaAbk/atiaoishi/main/public/projects/vehicle-tracking-system/demo.mp4)
+![Multi-Class Detection](screenshots/02_speed_tracking.jpg)
 
-**[▶ Download / Play Full Demo Video (MP4 — 960×540, H.264)](https://raw.githubusercontent.com/AtiaAbk/atiaoishi/main/public/projects/vehicle-tracking-system/demo.mp4)**
+### 2. Speed Estimation & Overspeed Red Alert
+*Live speed labels shown on tracked vehicles; only overspeeding vehicles (`> 80 km/h`) turn bright red with a `!` tag and update the top-center `OVERSPEED` badge.*
 
-</div>
-
-> *GitHub does not render inline `.mp4` players on repository blob pages, so an auto-playing GIF preview is shown above. The full compressed `.mp4` is hosted in the [Portfolio repository (`AtiaAbk/atiaoishi`)](https://github.com/AtiaAbk/atiaoishi/blob/main/public/projects/vehicle-tracking-system/demo.mp4).*
-
----
-
-## 📸 Output Screenshots & Step-by-Step Evaluation
-
-### 1. Initial Detection & Line Setup
-![Initial Detection](screenshots/01_detection_start.jpg)
-
-### 2. Multi-Vehicle Tracking & Live Speed Estimation
-![Speed Tracking](screenshots/02_speed_tracking.jpg)
-
-### 3. Overspeed Alert (Red Highlight Reserved for Overspeeding Vehicles)
 ![Overspeed Alert](screenshots/03_overspeed_alert.jpg)
 
-### 4. Mid-Run Multi-Class Counting & Highway Flow
-![Mid-Run Multi-Class](screenshots/04_multi_class_mid.jpg)
+### 3. Final Summary Counts
+*Total entering, leaving, and overspeeding counts at the end of the highway video run.*
 
-### 5. Final Summary Counts
 ![Final Summary](screenshots/05_final_summary.jpg)
 
 ---
