@@ -1,290 +1,169 @@
-# 🚦 Traffic Tracker – Real-Time Vehicle Detection & Counting
+# 🚦 Vehicle Tracking & Overspeed Detection System
 
 <div align="center">
 
 ![Python](https://img.shields.io/badge/Python-3.10+-blue?style=for-the-badge&logo=python)
 ![YOLOv8](https://img.shields.io/badge/YOLOv8-Ultralytics-red?style=for-the-badge)
 ![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-green?style=for-the-badge&logo=opencv)
-![Firebase](https://img.shields.io/badge/Firebase-Cloud%20Database-orange?style=for-the-badge&logo=firebase)
+![Firebase](https://img.shields.io/badge/Firebase-Realtime%20DB-orange?style=for-the-badge&logo=firebase)
 ![License](https://img.shields.io/badge/License-MIT-purple?style=for-the-badge)
 
-### 🚗 AI-Powered Real-Time Traffic Monitoring System
+### 🚗 Real-Time Multi-Class Vehicle Detection, Tracking, Counting & Speed Monitoring
 
-*Detect • Track • Count • Analyze*
+*Detect • Track • Count • Estimate Speed • Flag Overspeeding*
 
 </div>
 
 ---
 
-
-
----
-
 ## 📖 Overview
 
-**Traffic Tracker** is an intelligent traffic monitoring system powered by **YOLOv8**, **OpenCV**, and **Firebase**. It performs **real-time vehicle detection, tracking, and counting** while sending live analytics to the cloud.
+**Vehicle Tracking & Overspeed Detection System** is a real-time highway traffic monitoring application built with **YOLOv8**, **OpenCV**, and optional **Firebase Realtime Database** integration.
 
-Designed for **smart city applications**, **traffic management**, **parking systems**, **road analytics**, and **research**, the project delivers accurate vehicle statistics with an intuitive visual interface.
-
----
-
-## ✨ Features
-
-✅ **Real-Time Vehicle Detection**
-- Detects cars, buses, trucks, motorcycles, and other vehicles using **YOLOv8**.
-
-✅ **Multi-Class Vehicle Counting**
-- Counts each vehicle category independently.
-- Supports **Entry** and **Exit** counting.
-
-✅ **Object Tracking**
-- Persistent tracking minimizes duplicate counts.
-- Stable IDs for moving vehicles.
-
-✅ **Firebase Integration**
-- Uploads traffic statistics directly to **Firebase Realtime Database**.
-- Ideal for dashboards and remote monitoring.
-
-✅ **Live Analytics Overlay**
-- Bounding boxes
-- Vehicle labels
-- Entry/Exit counters
-- Real-time statistics
-
-✅ **Flexible Input**
-- Webcam
-- CCTV
-- IP Camera
-- Recorded video files
+It detects and tracks multiple vehicle classes (`car`, `bus`, `truck`, `motorcycle`), counts **entering** and **leaving** traffic across virtual lines, estimates **vehicle speed (`km/h`)**, and highlights **only overspeeding vehicles in bright red** inside a clean, semi-transparent HUD interface.
 
 ---
 
-## 🎥 Demo
+## ✨ Key Features
 
-<p align="center">
-<img src="demo-demo.gif" width="850">
-</p>
+- **Real-Time Multi-Class Detection (YOLOv8):** Detects `car`, `bus`, `truck`, and `motorcycle` using `yolov8s.pt`.
+- **Border-Only Color-Coded Bounding Boxes:** Clean unfilled rectangles colored by class:
+  - 🔵 **Car:** Cyan-Blue `(255, 200, 0)`
+  - 🟠 **Bus:** Orange `(0, 165, 255)`
+  - 🟣 **Truck:** Purple `(220, 80, 220)`
+  - 🟢 **Bike (Motorcycle):** Bright Green `(120, 255, 60)`
+  - 🔴 **Overspeeding (Any Class):** Pure Red `(0, 0, 255)` with thicker border and `!` alert tag
+- **Speed Estimation & Overspeed Alert:** Measures travel time between the two counting lines (`cy1` and `cy2`) using video FPS and `ZONE_DISTANCE_METERS`. Any vehicle exceeding `SPEED_LIMIT_KMH` is flagged in **red** and counted in the top-center `LIMIT | OVERSPEED` badge.
+- **Modern Semi-Transparent HUD:**
+  - Top-left card: **Entering** vehicle counts by class
+  - Top-center pill: **Speed Limit & Overspeed** live counter
+  - Top-right card: **Leaving** vehicle counts by class
+  - Bottom-right badge: `Authorized by: Oishi`
+- **Optional Firebase Integration:** Ready to sync live counts to Firebase Realtime Database (commented out by default so the app runs offline out of the box).
+
+---
+
+## 📸 Output Screenshots & Step-by-Step Evaluation
+
+### 1. Initial Detection & Line Setup
+![Initial Detection](screenshots/01_detection_start.jpg)
+
+### 2. Multi-Vehicle Tracking & Live Speed Estimation
+![Speed Tracking](screenshots/02_speed_tracking.jpg)
+
+### 3. Overspeed Alert (Red Highlight Reserved for Overspeeding Vehicles)
+![Overspeed Alert](screenshots/03_overspeed_alert.jpg)
+
+### 4. Mid-Run Multi-Class Counting & Highway Flow
+![Mid-Run Multi-Class](screenshots/04_multi_class_mid.jpg)
+
+### 5. Final Summary Counts
+![Final Summary](screenshots/05_final_summary.jpg)
+
+---
+
+## 📊 Evaluation Summary (Sample Highway Video)
+
+Tested on a 4K highway traffic video (`tf.mp4`, resized to `1020x500` for real-time processing, processing every 3rd frame):
+
+| Metric | Value |
+|---|---|
+| Input video frames | `4,517` (`29.97 FPS`) |
+| Processed frames (1 in 3) | `1,503` |
+| End-to-end processing time | `64.68 s` (~`23.24 FPS` effective) |
+| Entering counts | **Car:** `25`, **Bus:** `0`, **Truck:** `1`, **Bike:** `0` |
+| Leaving counts | **Car:** `52`, **Bus:** `0`, **Truck:** `4`, **Bike:** `0` |
+| Total vehicles with speed measured | `82` |
+| Configured speed limit | `80 km/h` (`ZONE_DISTANCE_METERS = 4.5`) |
+| Average estimated speed | `83.1 km/h` (range: `12.4 – 161.8 km/h`) |
+| Flagged overspeeding (`> 80 km/h`) | `67` |
+
+> **Calibration Note:** Single-camera speed estimates depend on the real-world distance between `cy1` and `cy2`. Tune `ZONE_DISTANCE_METERS` and `SPEED_LIMIT_KMH` at the top of `main.py` to match your camera geometry and road speed limit.
 
 ---
 
 ## 📂 Project Structure
 
-```
-traffic-tracker/
-│
-├── traffic_tracker.py
-├── tracker.py
-├── serviceAccountKey.json
-├── yolov8s.pt
-├── demo-demo.gif
-├── requirements.txt
+```text
+Vehicle-Tracking-System/
+├── main.py              # Detection, tracking, speed estimation, overspeed alerts & HUD
+├── tracker.py           # Centroid-based multi-object tracker
+├── coco.txt             # COCO class label names
+├── yolov8s.pt           # Pre-trained YOLOv8s weights
+├── requirement.txt      # Python dependencies
+├── screenshots/         # Evaluation & README screenshots
+├── .gitignore
+├── LICENSE
 └── README.md
 ```
 
 ---
 
-## ⚙️ Installation
+## ⚙️ Installation & Usage
 
-### 1️⃣ Clone Repository
-
-```bash
-git clone https://github.com/masumb2k2/traffic-tracker.git
-
-cd traffic-tracker
-```
-
-### 2️⃣ Install Dependencies
+### 1. Clone the repository
 
 ```bash
-pip install ultralytics
-pip install opencv-python
-pip install pandas
-pip install firebase_admin
-pip install cvzone
+git clone https://github.com/AtiaAbk/Vehicle-Tracking-System.git
+cd Vehicle-Tracking-System
 ```
 
-Or simply:
+### 2. Create a virtual environment & install dependencies
 
 ```bash
-pip install -r requirements.txt
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirement.txt
 ```
 
-### 3️⃣ Download YOLOv8 Model
+### 3. Add an input video & run
 
-Download `yolov8s.pt` from Ultralytics and place it inside the project directory.
-
-### 4️⃣ Configure Firebase
-
-1. Create a Firebase project.
-2. Download `serviceAccountKey.json` from your Firebase project settings.
-3. Place it inside the project folder.
-4. Update the database URL inside the source code.
-
-> ⚠️ **Note:** Never commit `serviceAccountKey.json` to a public repository. Add it to your `.gitignore` to keep your credentials safe.
-
----
-
-## 🚀 Usage
-
-### Process a Video
+Place your traffic video as `tf.mp4` in the project root (or uncomment `cap = cv2.VideoCapture(0)` in `main.py` to use a webcam), then run:
 
 ```bash
-python traffic_tracker.py --video tf.mp4
+python main.py
 ```
 
-### Use Webcam
+Press **`Esc`** or **`q`** to close the window.
 
-```bash
-python traffic_tracker.py --cam 0
+### 4. Tuning Speed Calibration
+
+At the top of `main.py`:
+
+```python
+ZONE_DISTANCE_METERS = 4.5   # Real-world distance (m) between cy1 and cy2
+SPEED_LIMIT_KMH = 80.0       # Speed threshold for red overspeed marking
 ```
-
-### IP Camera (Optional)
-
-```bash
-python traffic_tracker.py --cam http://YOUR_CAMERA_IP
-```
-
----
-
-## 📊 Output
-
-The application provides:
-
-- 🚗 Vehicle Detection
-- 📍 Object Tracking
-- 📈 Entry Counter
-- 📉 Exit Counter
-- 🏍️ Vehicle Classification
-- ☁️ Live Firebase Updates
-- 📺 Real-Time Video Visualization
 
 ---
 
 ## 🛠️ Technology Stack
 
 | Technology | Purpose |
-|------------|----------|
-| Python | Core Programming |
-| YOLOv8 | Object Detection |
-| OpenCV | Computer Vision |
-| Firebase RTDB | Cloud Storage |
-| Pandas | Data Processing |
-| cvzone | Visualization |
-| Custom Tracker | Multi-Object Tracking |
+|---|---|
+| Python | Core programming language |
+| Ultralytics YOLOv8 (`yolov8s.pt`) | Real-time vehicle detection |
+| OpenCV | Video processing, bounding boxes, HUD rendering |
+| Custom Tracker (`tracker.py`) | Persistent ID tracking |
+| Pandas / NumPy | Detection data handling |
+| Firebase Admin (optional) | Cloud realtime database sync |
 
 ---
 
-## 📈 Future Improvements
+## 👩‍💻 Author
 
-- [ ] Speed Estimation
-- [ ] Vehicle Number Plate Recognition (ANPR)
-- [ ] Traffic Density Analysis
-- [ ] Automatic Violation Detection
-- [ ] Heatmap Generation
-- [ ] Web Dashboard
-- [ ] Email/SMS Alerts
-- [ ] Multi-Camera Support
-
----
-
-## 🌍 Applications
-
-- 🚦 Smart Traffic Management
-- 🏙️ Smart Cities
-- 🚔 Traffic Law Enforcement
-- 🅿️ Parking Analytics
-- 📊 Traffic Research
-- 🚛 Logistics Monitoring
-- 🛣️ Highway Surveillance
-
----
-
-## 📸 Sample Detection
-
-| Detection | Tracking | Counting |
-|-----------|----------|----------|
-| ✅ Cars | ✅ IDs | ✅ Entry |
-| ✅ Bus | ✅ Persistent | ✅ Exit |
-| ✅ Truck | ✅ Accurate | ✅ Live |
-| ✅ Motorcycle | ✅ Robust | ✅ Firebase |
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome!
-
-1. Fork the repository
-2. Create a feature branch
-
-```bash
-git checkout -b feature-name
-```
-
-3. Commit your changes
-
-```bash
-git commit -m "Added awesome feature"
-```
-
-4. Push your branch
-
-```bash
-git push origin feature-name
-```
-
-5. Open a Pull Request 🎉
-
----
-
-## 👨‍💻 Author
-
-### **Atia Sanjida**
-
-Information & Communication Engineering (ICE) Student
-Bangladesh Army University of Engineering & Technology (BAUET)
-
-💙 Passionate about:
-- Artificial Intelligence
-- Computer Vision
-- Cyber Security
-- Machine Learning
-- Embedded Systems
-
+**Atia Sanjida (Oishi)**  
+Information & Communication Engineering (ICE), BAUET  
 GitHub: [https://github.com/AtiaAbk](https://github.com/AtiaAbk)
 
 ---
 
 ## 🙏 Acknowledgments
 
-Special thanks to **Masum Billah** for his valuable guidance and advisory support throughout the development of this project. His mentorship and insights were instrumental in shaping the direction and quality of Traffic Tracker.
-
----
-
-## ⭐ Support
-
-If this project helped you, consider giving it a **⭐ Star** on GitHub.
-
-It motivates future development and helps others discover the project.
+Special thanks to **Masum Billah** for his guidance and advisory support on the original project foundation.
 
 ---
 
 ## 📜 License
 
-This project is licensed under the **MIT License**.
-
-Feel free to use, modify, and distribute it in accordance with the license.
-
----
-
-<div align="center">
-
-### 🚀 Building Smarter Roads with Artificial Intelligence of advanced detection
-
-**Detect • Track • Count • Analyze**
-
-#Author 
-**Atia Sanjida**
-*Advised by Masum Billah*
-
-</div>
+This project is licensed under the **MIT License** — see [LICENSE](LICENSE) for details.
